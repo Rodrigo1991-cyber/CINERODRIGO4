@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cine Rodrigo - Oficial</title>
+    <style>
+        body { background: #000; color: #fff; font-family: sans-serif; margin: 0; padding-bottom: 20px; }
+        header { text-align: center; padding: 15px; background: #111; border-bottom: 2px solid #e50914; }
+        h1 { color: #e50914; margin: 0; font-size: 20px; letter-spacing: 1px; }
+        
+        .container { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 10px; }
+        .card { background: #141414; border-radius: 8px; overflow: hidden; border: 1px solid #333; }
+        .card img { width: 100%; height: 200px; object-fit: cover; }
+        .card h3 { font-size: 13px; padding: 8px; margin: 0; height: 32px; overflow: hidden; }
+        
+        .btn-play { width: 100%; padding: 12px; background: #e50914; border: none; color: #fff; font-weight: bold; cursor: pointer; }
+
+        /* Player Mobile Style */
+        #videoOverlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000; display: none; z-index: 9999;
+        }
+        .video-container { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; }
+        iframe { width: 100%; flex-grow: 1; border: none; }
+        .close-bar { background: #111; padding: 10px; text-align: right; border-bottom: 1px solid #e50914; }
+        .close-btn { background: #e50914; color: #fff; border: none; padding: 8px 15px; border-radius: 4px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🎬 CINE RODRIGO</h1>
+</header>
+
+<div class="container" id="lista">
+    <div class="card" style="border-color: #e50914;">
+        <img src="https://m.media-amazon.com/images/M/MV5BMjA4NTA0NjM1OF5BMl5BanBnXkFtZTYwMjYyMDE3._V1_.jpg">
+        <h3>A Noite dos Mortos Vivos</h3>
+        <button class="btn-play" onclick="abrirPlayer('https://www.youtube.com/embed/0T3zB_P_nS0')">▶ ASSISTIR</button>
+    </div>
+
+    <div class="card" style="border-color: #e50914;">
+        <img src="https://m.media-amazon.com/images/M/MV5BNzQzOTk3OTAtNDQ0Zi00ZTVkLWI0MTEtMDllZjNkYzNjNTc4L2ltYWdlXkEyXkFqcGdeQXVyNjU0OTQ0OTY@._V1_.jpg">
+        <h3>O Massacre da Serra Elétrica</h3>
+        <button class="btn-play" onclick="abrirPlayer('https://www.youtube.com/embed/HgS9kS_oH_8')">▶ ASSISTIR</button>
+    </div>
+</div>
+
+<div id="videoOverlay">
+    <div class="video-container">
+        <div class="close-bar">
+            <button class="close-btn" onclick="fecharPlayer()">FECHAR X</button>
+        </div>
+        <iframe id="videoFrame" allowfullscreen></iframe>
+    </div>
+</div>
+
+<script>
+    const API_KEY = "1fe79bd560fe1a17c8fcf85d14217477";
+    const IMG_TMDB = "https://image.tmdb.org/t/p/w500";
+
+    function abrirPlayer(url) {
+        document.getElementById('videoFrame').src = url;
+        document.getElementById('videoOverlay').style.display = 'block';
+    }
+
+    function fecharPlayer() {
+        document.getElementById('videoFrame').src = '';
+        document.getElementById('videoOverlay').style.display = 'none';
+    }
+
+    async function carregarCatalogo() {
+        try {
+            const res = await fetch(`https://api.themoviedb.org/3/movie/popular?api_key=${API_KEY}&language=pt-BR`);
+            const data = await res.json();
+            const lista = document.getElementById('lista');
+
+            data.results.forEach(f => {
+                if(f.poster_path) {
+                    lista.innerHTML += `
+                        <div class="card">
+                            <img src="${IMG_TMDB + f.poster_path}">
+                            <h3>${f.title}</h3>
+                            <button class="btn-play" style="background:#333" onclick="alert('Servidor em manutenção para este filme.')">INDISPONÍVEL</button>
+                        </div>
+                    `;
+                }
+            });
+        } catch (e) { console.log("Erro na API"); }
+    }
+
+    carregarCatalogo();
+</script>
+
+</body>
+</html>
